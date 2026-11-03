@@ -19,7 +19,7 @@ const milestones = [
   { date: 'Jun–Sep 2025', fullDate: 'June 2025 – September 2025', title: 'FPT Software', note: 'Internship', undergraduate: true, company: true, companyLogo: FptLogo },
   { date: 'Sep–Dec 2025', fullDate: 'September 2025 – December 2025', title: 'OPSWAT Inc', note: 'Internship', undergraduate: true, company: true, companyLogo: OpswatLogo },
   { date: 'May–Aug 2026', fullDate: 'May 2026 – August 2026', title: 'Apple Inc', note: 'Internship', undergraduate: true, company: true, companyLogo: AppleLogo },
-];
+].reverse();
 
 const experienceDetails = {
   'Thủ Đức High School': {
@@ -53,9 +53,18 @@ const experienceDetails = {
 };
 
 export default function Timeline() {
-  const [selected, setSelected] = useState(5);
-  const [experienceIndex, setExperienceIndex] = useState(6);
+  const [selected, setSelected] = useState(0);
+  const [experienceIndex, setExperienceIndex] = useState(0);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [overview, setOverview] = useState(false);
+  const overviewRef = useRef(false);
+  const enterOverviewAt = useRef(3);
+  const snapTimer = useRef(null);
+  const overviewLayout = useRef(null);
+  const overviewAnimations = useRef([]);
+  useEffect(() => () => overviewAnimations.current.forEach(animation => animation.cancel()), []);
+  const cancelSnap = () => window.clearTimeout(snapTimer.current);
+  useEffect(() => () => window.clearTimeout(snapTimer.current), []);
   const detailPanel = useRef(null);
   const wasDetailsOpen = useRef(false);
   const company = milestones[experienceIndex];
@@ -72,27 +81,91 @@ export default function Timeline() {
     const end = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2;
     setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
   };
-  useEffect(() => {
-    const observer = new ResizeObserver(updateEdges);
-    observer.observe(track.current);
-    observer.observe(track.current.firstElementChild);
-    updateEdges();
-    return () => observer.disconnect();
-  }, []);
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const openOverview = (index = 3) => {
+    cancelSnap();
+    cancelWheel.current();
+    enterOverviewAt.current = index;
+    overviewLayout.current = stops.current.slice(0, 4).map(stop =>
+      [...stop.querySelectorAll('.timeline-years, .timeline-node, .timeline-label, .timeline-note')].map(node => ({ node, rect: node.getBoundingClientRect() }))
+    );
+    overviewRef.current = true;
+    setSelected(index);
+    setOverview(true);
+  };
+  const followTimeline = () => {
+    const viewport = track.current;
+    updateEdges();
+    cancelSnap();
+    if (overviewRef.current || !viewport?.clientWidth) return;
+    const progress = viewport.scrollLeft / viewport.clientWidth;
+    setSelected(Math.min(3, Math.round(progress)));
+    // Start gathering as soon as the visitor leaves FPT, while USF is
+    // still entering from the right; never give USF a separate solo stop.
+    if (progress >= 2.02) openOverview();
+    else snapTimer.current = window.setTimeout(() => {
+      const next = Math.min(3, Math.round(viewport.scrollLeft / viewport.clientWidth));
+      if (next >= 3) { openOverview(); return; }
+      const left = next * viewport.clientWidth;
+      if (Math.abs(viewport.scrollLeft - left) > 1) {
+        cancelWheel.current();
+        viewport.scrollTo({ left, behavior: reducedMotion() ? 'auto' : 'smooth' });
+      }
+    }, 180);
+  };
   useLayoutEffect(() => {
     const viewport = track.current;
-    const frame = viewport.getBoundingClientRect();
-    const item = stops.current[5].getBoundingClientRect();
-    viewport.scrollLeft += item.left - frame.left;
+    const measure = () => {
+      viewport.style.setProperty('--timeline-page-width', `${viewport.clientWidth}px`);
+      updateEdges();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(viewport.firstElementChild);
+    return () => observer.disconnect();
   }, []);
+  useLayoutEffect(() => {
+    const viewport = track.current;
+    if (!overview) { viewport.scrollLeft = 0; updateEdges(); return; }
+    const frame = viewport.getBoundingClientRect();
+    const target = stops.current[enterOverviewAt.current].getBoundingClientRect();
+    // On wide screens the three internships and USF fit together. On small
+    // screens keep USF visible, with the internships immediately to its left.
+    viewport.scrollLeft = Math.max(0, viewport.scrollLeft + target.right - frame.right);
+    updateEdges();
+    if (!reducedMotion() && overviewLayout.current) {
+      overviewAnimations.current.forEach(animation => animation.cancel());
+      overviewAnimations.current = [];
+      overviewLayout.current.forEach((parts, index) => parts.forEach(({ node, rect: before }) => {
+        if (!node.animate) return;
+        const after = node.getBoundingClientRect();
+        const beforeCenter = before.left + before.width / 2;
+        const afterCenter = after.left + after.width / 2;
+        // Bring offscreen internships in from the left without waiting for their
+        // previous full-page positions to travel several screens.
+        const x = Math.max(-frame.width, beforeCenter - afterCenter);
+        const y = before.top + before.height / 2 - after.top - after.height / 2;
+        const scale = after.height ? before.height / after.height : 1;
+        const restingTransform = getComputedStyle(node).transform;
+        const rest = restingTransform === 'none' ? '' : restingTransform;
+        overviewAnimations.current.push(node.animate([
+          { transform: `translate(${x}px, ${y}px) scale(${scale}) ${rest}` },
+          { transform: `translate(0, 0) scale(1) ${rest}` },
+        ], { duration: 1000, delay: index < 3 ? index * 50 : 0, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }));
+      }));
+    }
+    overviewLayout.current = null;
+  }, [overview]);
   const reveal = index => {
+    cancelSnap();
     cancelWheel.current();
+    if (!overviewRef.current && index >= 3) { openOverview(index); return; }
     const viewport = track.current;
     const item = stops.current[index];
     const frame = viewport.getBoundingClientRect();
     const rect = item.getBoundingClientRect();
-    if (rect.left < frame.left || rect.right > frame.right) {
+    if (!overviewRef.current || rect.left < frame.left || rect.right > frame.right) {
       viewport.scrollTo({ left: viewport.scrollLeft + rect.left - frame.left - (frame.width - rect.width) / 2,
         behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
@@ -101,6 +174,8 @@ export default function Timeline() {
     setDetailsOpen(false);
   };
   const selectMilestone = index => {
+    cancelSnap();
+    overviewAnimations.current.forEach(animation => animation.cancel());
     setSelected(index);
     reveal(index);
     if (experienceDetails[milestones[index].title]) {
@@ -118,9 +193,17 @@ export default function Timeline() {
     wasDetailsOpen.current = detailsOpen;
   }, [detailsOpen, experienceIndex]);
   const scrollGallery = direction => {
+    cancelSnap();
     cancelWheel.current();
     const viewport = track.current;
-    viewport.scrollTo({ left: viewport.scrollLeft + direction * viewport.clientWidth * .7,
+    if (!overviewRef.current && direction > 0 && Math.round(viewport.scrollLeft / viewport.clientWidth) >= 2) {
+      openOverview();
+      return;
+    }
+    const left = overviewRef.current
+      ? viewport.scrollLeft + direction * viewport.clientWidth * .7
+      : Math.max(0, Math.min(3, Math.round(viewport.scrollLeft / viewport.clientWidth) + direction)) * viewport.clientWidth;
+    viewport.scrollTo({ left,
       behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
   const navigate = (event, index) => {
@@ -137,7 +220,7 @@ export default function Timeline() {
     }
   };
   return (
-    <section id="timeline" className={`timeline-section${detailsOpen ? ' has-experience-details' : ''}`} aria-labelledby="timeline-heading"
+    <section id="timeline" className={`timeline-section ${overview ? 'is-overview' : 'is-spotlight'}${detailsOpen ? ' has-experience-details' : ''}`} aria-labelledby="timeline-heading"
       onKeyDown={event => { if (event.key === 'Escape' && detailsOpen) { event.stopPropagation(); closeDetails(); } }}>
       <header className="timeline-section-heading">
         <h2 id="timeline-heading" className="timeline-heading font-archivo">EDUCATION &amp; EXPERIENCES</h2>
@@ -168,7 +251,7 @@ export default function Timeline() {
       <div className={`timeline-gallery-reveal${detailsOpen ? ' is-hidden' : ''}`} aria-hidden={detailsOpen} inert={detailsOpen}>
         <div className="timeline-gallery-clip">
       <div ref={wheelArea} className="gallery-wheel-area timeline-wheel-area">
-        <div data-ui="interactive-timeline" ref={track} className="timeline-scroll" onScroll={updateEdges} role="region" aria-label="Horizontal life timeline">
+        <div data-ui="interactive-timeline" ref={track} className="timeline-scroll" onScroll={followTimeline} role="region" aria-label="Horizontal life timeline">
           <ol className="timeline-track">
             {milestones.map((item, index) => (
               <li key={item.title} className={`${item.undergraduate ? 'timeline-undergraduate' : ''} ${item.schoolLogo ? 'timeline-school' : ''}`}>

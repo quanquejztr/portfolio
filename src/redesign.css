@@ -424,3 +424,54 @@
 .portfolio-body .about-copy .about-job-search::before { content: ''; position: absolute; z-index: -1; inset: -.1rem -.7rem; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201000%20300%22%20preserveAspectRatio%3D%22none%22%3E%3Cg%20fill%3D%22%23d7ab48%22%3E%3Cpath%20opacity%3D%22.52%22%20d%3D%22M29%2018%20112%2012%20108%2017%20285%209%20280%2014%20489%207%20487%2013%20675%2010%20664%2017%20887%2012%20872%2020%20975%2024%20958%2032%20989%2042%20972%2049%20983%2058%20959%2064%20978%2075%20928%2081%20941%2087%20705%2093%20714%2087%20486%2098%20494%2092%20273%2097%20282%2090%2085%2094%2092%2087%2014%2082%2031%2074%208%2062%2028%2054%2014%2043%2037%2036%2020%2028Z%22%2F%3E%3Cpath%20opacity%3D%22.60%22%20d%3D%22M13%20109%2097%20101%2093%20107%20296%2096%20283%20104%20503%2099%20496%20106%20719%2098%20709%20106%20936%20100%20918%20108%20989%20116%20966%20124%20997%20134%20976%20143%20986%20154%20967%20161%20981%20173%20944%20181%20956%20188%20738%20194%20744%20188%20492%20199%20501%20191%20264%20198%20274%20190%2078%20194%2090%20187%205%20182%2023%20172%208%20161%2029%20151%2014%20140%2032%20132%209%20122Z%22%2F%3E%3Cpath%20opacity%3D%22.55%22%20d%3D%22M31%20217%20113%20208%20106%20215%20307%20204%20296%20211%20512%20206%20500%20213%20732%20205%20719%20214%20929%20210%20914%20218%20976%20224%20957%20232%20986%20241%20964%20250%20978%20261%20951%20269%20966%20279%20904%20285%20908%20279%20698%20291%20703%20284%20487%20294%20496%20287%20278%20292%20287%20285%2074%20289%2083%20282%2017%20279%2033%20269%2010%20258%2028%20249%2015%20238%2037%20230%2022%20222Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); background-size: 100% 100%; background-repeat: no-repeat; transform: rotate(-.6deg); pointer-events: none; }
 
 .intro-rotator { margin-top: .75rem; }
+
+
+/* Start with one internship at a time, then open the newest-to-oldest timeline. */
+.portfolio-body .timeline-section .timeline-scroll {
+  width: var(--portfolio-width);
+  margin-inline: auto;
+  padding-inline: 0;
+  scroll-padding-inline: 0;
+}
+.timeline-section .timeline-track {
+  display: flex;
+  grid-template-columns: none;
+  min-height: 23rem;
+  padding-bottom: 2rem;
+}
+.timeline-section .timeline-track > li { flex: 0 0 clamp(9rem, calc(var(--timeline-page-width, 76rem) / 4), 18rem); }
+.timeline-section.is-spotlight .timeline-track > li { flex-basis: var(--timeline-page-width, 76rem); }
+.timeline-section .timeline-track > .timeline-continuation { display: none; }
+.timeline-section .timeline-track li::before { width: 100%; }
+.timeline-section .timeline-track li:nth-last-child(2)::before { display: none; }
+.timeline-section.is-spotlight .timeline-track li::before { display: none; }
+.timeline-section.is-spotlight .timeline-track > li:nth-child(-n+3)::before {
+  display: block;
+  left: 0;
+  top: 6.75rem;
+  width: 100%;
+  background: var(--portfolio-accent);
+}
+.timeline-section.is-spotlight .timeline-stop {
+  grid-template-rows: 2rem 8rem 3rem auto;
+  min-height: 21rem;
+}
+.timeline-section.is-spotlight .timeline-company-node { width: 12rem; height: 7rem; padding: .75rem; }
+.timeline-section.is-spotlight .timeline-apple-node { width: 6rem; }
+.timeline-section.is-spotlight .timeline-label { max-width: none; font-size: 1.5rem; }
+.timeline-section.is-spotlight .timeline-note { opacity: 1; }
+.timeline-section .timeline-stop { padding-inline: .75rem; }
+@media (max-width: 600px) {
+  .timeline-section .timeline-track { min-height: 22rem; }
+  .timeline-section.is-spotlight .timeline-company-node { width: 10rem; height: 6rem; }
+  .timeline-section.is-spotlight .timeline-apple-node { width: 5rem; }
+}
+
+.timeline-section.is-overview .timeline-track > li:nth-child(-n+4)::before {
+  transform-origin: left center;
+  animation: timeline-connect 1000ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes timeline-connect { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .timeline-section.is-overview .timeline-track > li:nth-child(-n+4)::before { animation: none; }
+}

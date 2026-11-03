@@ -1,0 +1,101 @@
+[
+  {
+    "id": "tesla",
+    "company": "Tesla",
+    "logo": "/photos/companies/tesla.svg",
+    "role": "Software Engineer",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": true
+  },
+  {
+    "id": "susquehanna",
+    "company": "Susquehanna International Group",
+    "logo": "/photos/companies/susquehanna-waves.svg",
+    "role": "Software Engineer New Grad",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": false
+  },
+  {
+    "id": "ziprecruiter",
+    "company": "ZipRecruiter",
+    "logo": "/photos/companies/ziprecruiter.png",
+    "role": "Software Engineer New Grad",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": false
+  },
+  {
+    "id": "notion",
+    "company": "Notion",
+    "logo": "/photos/companies/notion.png",
+    "role": "Software Engineer New Grad",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": false
+  },
+  {
+    "id": "ebay",
+    "company": "eBay",
+    "logo": "/photos/companies/ebay.ico",
+    "role": "Software Engineer Intern",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": false
+  },
+  {
+    "id": "crowdstrike",
+    "company": "CrowdStrike",
+    "logo": "/photos/companies/crowdstrike.ico",
+    "role": "Software Engineer Intern",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": false
+  },
+  {
+    "id": "apple",
+    "company": "Apple",
+    "logo": "/photos/companies/apple.svg",
+    "role": "Software Engineer Intern",
+    "stage": "Offer",
+    "period": "past",
+    "monochrome": true
+  },
+  {
+    "id": "capital-one",
+    "company": "Capital One",
+    "logo": "/photos/companies/capital-one.png",
+    "role": "TIP Intern",
+    "stage": "Offer",
+    "period": "past",
+    "monochrome": false
+  },
+  {
+    "id": "bloomberg",
+    "company": "Bloomberg",
+    "logo": "/photos/companies/bloomberg.svg",
+    "role": "Software Engineer Intern",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": true
+  },
+  {
+    "id": "opswat",
+    "company": "OPSWAT",
+    "logo": "/photos/companies/opswat.svg",
+    "role": "Software Engineer Intern",
+    "stage": "Offer",
+    "period": "past",
+    "monochrome": false
+  },
+  {
+    "id": "delta",
+    "company": "Delta Airlines",
+    "logo": "/photos/companies/delta.ico",
+    "role": "Operations Analytics Coop",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": false
+  }
+]

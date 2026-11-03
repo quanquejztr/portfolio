@@ -7,6 +7,7 @@ import Databricks from '../img/company-logos/databricks.svg';
 import Google from '../img/company-logos/google.svg';
 import Uber from '../img/company-logos/uber.svg';
 import PayPal from '../img/company-logos/paypal.svg';
+import PointOne from '../img/company-logos/pointone.svg';
 
 const companies = [
   { name: 'Apple', image: Apple, className: 'apple' },
@@ -15,6 +16,7 @@ const companies = [
   { name: 'Google', image: Google, className: 'google' },
   { name: 'Uber', image: Uber, className: 'uber' },
   { name: 'PayPal', image: PayPal, className: 'paypal' },
+  { name: 'PointOne', image: PointOne, className: 'pointone' },
 ];
 
 export default function FutureCompany() {

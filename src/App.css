@@ -75,7 +75,7 @@ body { margin: 0; background: #fff; }
 .company-logo--bloomberg { flex-basis: 3.1em; }
 .company-logo--uber { flex-basis: 1.6em; }
 .company-logo--bloomberg img, .company-logo--uber img { filter: brightness(0) invert(1); }
-.future-company.is-active .company-slot { width: 10.5em; }
+.future-company.is-active .company-slot { width: 11.8em; }
 .future-company.is-active .company-placeholder { opacity: 0; }
 .future-company.is-active .company-logos { opacity: 1; visibility: visible; }
 .future-company.is-active .company-logo {

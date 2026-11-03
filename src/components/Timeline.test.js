@@ -21,15 +21,15 @@ beforeEach(() => {
 });
 afterEach(() => { geometry.mockRestore(); width.mockRestore(); contentWidth.mockRestore(); });
 
-test('opens at USF and maps a vertical wheel to the horizontal timeline', () => {
+test('opens at Apple and maps a vertical wheel to the horizontal timeline', () => {
   render(<Timeline />);
   const gallery = screen.getByRole('region', { name: 'Horizontal life timeline' });
-  expect(screen.getByRole('button', { name: /2022–2026: University of South Florida/ })).toHaveAttribute('aria-pressed', 'true');
-  expect(gallery.scrollLeft).toBe(1300);
+  expect(screen.getByRole('button', { name: /May 2026.*Apple Inc/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(gallery.scrollLeft).toBe(0);
   const wheel = createEvent.wheel(gallery, { deltaY: 120, cancelable: true });
   fireEvent(gallery, wheel);
   expect(wheel.defaultPrevented).toBe(true);
-  expect(gallery.scrollLeft).toBe(1420);
+  expect(gallery.scrollLeft).toBe(120);
 });
 
 test('releases the page at both ends and preserves browser pinch zoom', () => {
@@ -58,13 +58,13 @@ test('only captures the area below the heading and above the gallery footer', ()
     const wheel = createEvent.wheel(outside, { deltaY: 120, cancelable: true });
     fireEvent(outside, wheel);
     expect(wheel.defaultPrevented).toBe(false);
-    expect(gallery.scrollLeft).toBe(1300);
+    expect(gallery.scrollLeft).toBe(0);
   }
   const gap = gallery.parentElement;
   const wheel = createEvent.wheel(gap, { deltaY: 120, cancelable: true });
   fireEvent(gap, wheel);
   expect(wheel.defaultPrevented).toBe(true);
-  expect(gallery.scrollLeft).toBe(1420);
+  expect(gallery.scrollLeft).toBe(120);
 });
 
 
@@ -94,7 +94,7 @@ test('company entries open their details, switch companies, and close with focus
   panel = screen.getByRole('article', { name: 'Apple Inc' });
   expect(within(panel).getByText('Streaming Media Ecosystem Tech')).toBeInTheDocument();
   expect(panel).toHaveTextContent('agentic root-cause analysis');
-  expect(panel).toHaveTextContent('dual PKCE flows');
+  expect(panel).not.toHaveTextContent('dual PKCE flows');
   expect(within(panel).getByRole('button', { name: 'FastMCP' })).toBeInTheDocument();
   fireEvent.keyDown(panel, { key: 'Escape' });
   expect(screen.queryByRole('article')).not.toBeInTheDocument();
@@ -134,4 +134,49 @@ test.each([
   expect(screen.getByRole('region', { name: 'Horizontal life timeline' })).toBeInTheDocument();
   expect(entry).toHaveFocus();
   delete HTMLElement.prototype.scrollTo;
+});
+
+test('spotlights Apple, OPSWAT, and FPT before revealing USF and the reversed full timeline', () => {
+  render(<Timeline />);
+  const gallery = screen.getByRole('region', { name: 'Horizontal life timeline' });
+  const section = gallery.closest('section');
+  expect(section).toHaveClass('is-spotlight');
+  const stops = [...gallery.querySelectorAll('.timeline-stop')];
+  expect(stops.map(stop => stop.querySelector('.timeline-label').textContent)).toEqual([
+    'Apple Inc', 'OPSWAT Inc', 'FPT Software', 'University of South Florida',
+    'Thủ Đức High School', 'Hoa Lư Secondary School', 'Elementary school', 'Kindergarten', 'Born',
+  ]);
+  for (const index of [1, 2]) {
+    gallery.scrollLeft = index * 600;
+    fireEvent.scroll(gallery);
+    expect(stops[index]).toHaveAttribute('aria-pressed', 'true');
+    expect(section).toHaveClass('is-spotlight');
+  }
+  gallery.scrollLeft = 1800;
+  fireEvent.scroll(gallery);
+  expect(section).toHaveClass('is-overview');
+  expect(stops[3]).toHaveAttribute('aria-pressed', 'true');
+  gallery.scrollLeft = 0;
+  fireEvent.scroll(gallery);
+  expect(section).toHaveClass('is-overview');
+});
+
+test('gathers the internships as FPT exits, without showing a standalone USF page', () => {
+  render(<Timeline />);
+  const gallery = screen.getByRole('region', { name: 'Horizontal life timeline' });
+  gallery.scrollLeft = 1200;
+  fireEvent.scroll(gallery);
+  expect(gallery.closest('section')).toHaveClass('is-spotlight');
+  fireEvent.click(screen.getByRole('button', { name: 'Scroll timeline right' }));
+  expect(gallery.closest('section')).toHaveClass('is-overview');
+  expect(screen.getByRole('button', { name: /2022–2026: University of South Florida/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(gallery.scrollLeft).not.toBe(1800);
+});
+
+test('wheel or swipe progress beyond FPT immediately begins the combined timeline', () => {
+  render(<Timeline />);
+  const gallery = screen.getByRole('region', { name: 'Horizontal life timeline' });
+  gallery.scrollLeft = 1230;
+  fireEvent.scroll(gallery);
+  expect(gallery.closest('section')).toHaveClass('is-overview');
 });
