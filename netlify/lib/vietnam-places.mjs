@@ -1,5 +1,6 @@
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
+// A static import lets Netlify bundle the catalogue with the function.
+// Runtime working directories differ between local development and deployment.
+import vietnamPlaces from '../data/vietnam-places.json' with { type: 'json' };
 
 let catalogue;
 export function normalizeVietnamPlace(value) {
@@ -11,7 +12,8 @@ export function normalizeVietnamPlace(value) {
     .replace(/city$/, '');
 }
 async function loadCatalogue() {
-  catalogue ||= readFile(path.join(process.cwd(), 'netlify/data/vietnam-places.json'), 'utf8').then(JSON.parse).then(rows => {
+  catalogue ||= Promise.resolve().then(() => {
+    const rows = vietnamPlaces;
     const index = new Map();
     for (const row of rows) {
       const names = new Set([row[1], ...row[7]].map(normalizeVietnamPlace).filter(Boolean));

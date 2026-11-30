@@ -96,7 +96,8 @@ export default function Graduation() {
       const response = await fetch(`/api/city-search?${query}`, { signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error('lookup');
       const data = await response.json();
-      const matches = (data.results || []).filter(item => Number.isFinite(item.latitude) && Number.isFinite(item.longitude));
+      if (!Array.isArray(data.results)) throw new Error('Invalid city lookup response');
+      const matches = data.results.filter(item => Number.isFinite(item.latitude) && Number.isFinite(item.longitude));
       if (!matches.length) { setError('No city found. Try the city name followed by its country.'); resetTear(); return; }
       setLocations(matches);
       if (matches.length === 1) { setLocation(matches[0]); setName(name.trim()); setOpened(true); }

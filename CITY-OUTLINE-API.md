@@ -42,3 +42,10 @@ Exact city and town matches are preferred locally. Smaller-place aliases cannot 
 Source: [GeoNames Vietnam country dump](https://download.geonames.org/export/dump/VN.zip), [GeoNames data documentation](https://download.geonames.org/export/dump/readme.txt), CC BY 4.0. Refresh with `python3 scripts/import-vietnam-places.py`; use `--source /path/to/VN.zip` to reproduce from an archived download. No runtime download of the full catalogue is required.
 
 Airport fallback data: [OurAirports](https://ourairports.com/data/), public domain; the static snapshot selects IATA-coded airports marked with scheduled service. It does not provide live schedules.
+
+
+## Deployment lookup packaging
+
+The Vietnam catalogue is a static server-side JSON module import. Netlify's function bundler embeds it in the city-search function rather than relying on `process.cwd()` to find a source-repository file at runtime. A catalogue lookup exception is logged and falls back to the international geocoder; it cannot block unrelated searches such as Tampa. Upstream outages return HTTP 502 with `no-store`, and the browser distinguishes service errors from genuine zero-result searches.
+
+After publishing these changes, check `/api/city-search?name=tampa` and `/api/city-search?name=HaNoi`: both must return HTTP 200 with a `results` array. New code requires a Netlify redeploy; a React development server or a local production build does not update the deployed function. No live deployment was performed during this fix.

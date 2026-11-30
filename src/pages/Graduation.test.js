@@ -108,3 +108,14 @@ test('keyboard users can reveal the same invitation using Enter on the seam',asy
   fireEvent.keyDown(screen.getByRole('slider'),{key:'Enter'});
   expect(await screen.findByRole('region',{name:'Your boarding pass'})).toBeVisible();
 });
+
+
+test('a malformed deployment response is not reported as an unknown city', async () => {
+  fetch.mockResolvedValue({ok:true,json:async()=>({error:'Function unavailable'})});
+  render(<Graduation />);
+  fireEvent.change(screen.getByLabelText('Your full name'),{target:{value:'Alex'}});
+  fireEvent.change(screen.getByLabelText('Where are you coming from?'),{target:{value:'Tampa'}});
+  traceSeam();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not look up');
+  expect(screen.queryByText(/No city found/)).not.toBeInTheDocument();
+});

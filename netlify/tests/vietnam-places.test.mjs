@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { findVietnamPlaces } from '../lib/vietnam-places.mjs';
 import { handleCitySearch } from '../functions/city-search.mjs';
 
@@ -40,4 +42,36 @@ test('international cities still use the geocoder, malformed inputs do not', asy
   assert.equal((await handleCitySearch(new Request('https://site/api/city-search'),{fetcher})).status,400);
   assert.equal((await handleCitySearch(new Request('https://site/api/city-search',{method:'POST'}),{fetcher})).status,405);
   assert.equal(calls,1);
+});
+
+
+test('a catalogue failure cannot block an international lookup', async () => {
+  const warnings = [];
+  const response = await handleCitySearch(new Request('https://site/api/city-search?name=tampa'), {
+    catalogueLookup:async()=>{throw new Error('ENOENT: catalogue missing');},
+    logger:{warn:(...args)=>warnings.push(args)},
+    fetcher:async()=>Response.json({results:[{id:4174757,name:'Tampa',latitude:27.94752,longitude:-82.45843}]}),
+  });
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).results[0].id,4174757);
+  assert.equal(warnings.length,1);
+});
+test('provider outages are service errors, not a cached no-city result', async () => {
+  const response = await handleCitySearch(new Request('https://site/api/city-search?name=tampa'), {
+    logger:{warn:()=>{}}, fetcher:async()=>{throw new Error('offline');},
+  });
+  assert.equal(response.status,502);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.ok((await response.json()).error);
+});
+
+
+test('city lookup works outside the repository working directory', () => {
+  const moduleUrl = new URL('../functions/city-search.mjs', import.meta.url).href;
+  const script = `import {handleCitySearch} from ${JSON.stringify(moduleUrl)};
+    const response=await handleCitySearch(new Request('https://site/api/city-search?name=Vinh'),{fetcher:()=>{throw Error('Unexpected provider call');}});
+    const data=await response.json();
+    if(response.status!==200||data.results?.[0]?.id!==1562798)process.exit(1);`;
+  const result = spawnSync(process.execPath,['--input-type=module','-e',script],{cwd:tmpdir(),encoding:'utf8',timeout:10000});
+  assert.equal(result.status,0,result.stderr || result.stdout);
 });
