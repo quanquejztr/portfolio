@@ -179,3 +179,5 @@
 .grad-wishes-links { color:var(--paper); font-family:var(--body); }
 .grad-wishes-links a { color:inherit; }
 .grad-wishes-links a:hover { color:var(--outside-ink); }
+
+.grad-tear-seam.is-tap-to-open { cursor:pointer; touch-action:manipulation; }

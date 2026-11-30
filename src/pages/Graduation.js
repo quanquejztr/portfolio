@@ -10,10 +10,20 @@ import useGraduationReady from './useGraduationReady';
 import GraduationBoardValue from './GraduationBoardValue';
 import { flightDistanceKm } from './citySvgGeometry';
 import { tearShapes } from './tearGeometry';
+const tapMediaQuery = '(hover: none) and (pointer: coarse), (max-width: 700px)';
 const tampa = { id: 4174757, name: 'Tampa', latitude: 27.9506, longitude: -82.4572 };
 
 export default function Graduation() {
   const ready = useGraduationReady();
+  const [tapToOpen, setTapToOpen] = useState(() => window.matchMedia?.(tapMediaQuery).matches ?? false);
+  useEffect(() => {
+    const media = window.matchMedia?.(tapMediaQuery);
+    if (!media) return;
+    const update = () => setTapToOpen(media.matches);
+    update();
+    media.addEventListener?.('change', update);
+    return () => media.removeEventListener?.('change', update);
+  }, []);
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
   const [locations, setLocations] = useState([]);
@@ -109,20 +119,21 @@ export default function Graduation() {
     <GraduationLoading leaving={ready} />
     <GraduationCursorTrail />
     <section inert={!ready} aria-hidden={!ready || undefined} className={`grad-ticket-scene${opened ? ' is-open' : ''}`} aria-label="Personalized graduation invitation">
-      {opened ? <h2 className="grad-section-heading grad-invitation-heading">Invitation</h2> : <p className="grad-tear-note">{searching ? 'Finding your city…' : locations.length > 1 && !location ? 'Choose your city to finish opening.' : 'Fill in your details, then move your mouse down the left edge to tear.'}</p>}
+      {opened ? <h2 className="grad-section-heading grad-invitation-heading">Invitation</h2> : <p className="grad-tear-note">{searching ? 'Finding your city…' : locations.length > 1 && !location ? 'Choose your city to finish opening.' : tapToOpen ? 'Fill in your details, then tap “Open invitation”.' : 'Fill in your details, then move your mouse down the left edge to tear.'}</p>}
       <div className={`grad-ticket${opened ? '' : ' is-entry'}`} style={{ '--tear-progress': tearProgress, '--cut-max': shapes ? `${shapes.maxEdge}%` : '0px' }}>
         <div ref={paperSurface} className="grad-paper-surface" style={shapes ? {clipPath:shapes.paper} : opened ? {clipPath:'none'} : undefined} aria-hidden="true" />
         <div ref={strip} className={`grad-tear-strip${tearProgress >= 1 ? ' is-torn' : ''}${tearProgress > 0 ? ' is-peeling' : ''}`} aria-hidden="true">
           <span className="grad-tear-paper" style={shapes ? {clipPath:shapes.strip} : undefined}><span>Open invitation</span></span>
         </div>
-        <div className="grad-tear-seam" role="slider" tabIndex={opened ? -1 : 0} aria-label="Tear open your invitation" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(tearProgress * 100)} aria-valuetext={`${Math.round(tearProgress * 100)}% torn. Move down over the paper edge, or press Enter.`} aria-disabled={opened || searching}
-          onPointerEnter={event => { if (event.pointerType === 'mouse' || !event.pointerType) traceSeam(event); }}
-          onPointerMove={traceSeam}
-          onPointerDown={event => { if (event.pointerType !== 'mouse') { event.currentTarget.setPointerCapture?.(event.pointerId); traceSeam(event); } }}
-          onPointerLeave={event => { if (event.pointerType !== 'touch' && !gesture.current.complete) resetTear(); }}
-          onPointerUp={event => { if (event.pointerType === 'touch' && !gesture.current.complete) resetTear(); }}
+        <div className={`grad-tear-seam${tapToOpen ? ' is-tap-to-open' : ''}`} role={tapToOpen ? 'button' : 'slider'} tabIndex={opened ? -1 : 0} aria-label={tapToOpen ? 'Open invitation' : 'Tear open your invitation'} aria-orientation={tapToOpen ? undefined : 'vertical'} aria-valuemin={tapToOpen ? undefined : 0} aria-valuemax={tapToOpen ? undefined : 100} aria-valuenow={tapToOpen ? undefined : Math.round(tearProgress * 100)} aria-valuetext={tapToOpen ? undefined : `${Math.round(tearProgress * 100)}% torn. Move down over the paper edge, or press Enter.`} aria-disabled={opened || searching}
+          onClick={() => { if (tapToOpen) completeTear(); }}
+          onPointerEnter={event => { if (!tapToOpen && (event.pointerType === 'mouse' || !event.pointerType)) traceSeam(event); }}
+          onPointerMove={event => { if (!tapToOpen) traceSeam(event); }}
+          onPointerDown={event => { if (!tapToOpen && event.pointerType !== 'mouse') { event.currentTarget.setPointerCapture?.(event.pointerId); traceSeam(event); } }}
+          onPointerLeave={event => { if (!tapToOpen && event.pointerType !== 'touch' && !gesture.current.complete) resetTear(); }}
+          onPointerUp={event => { if (!tapToOpen && event.pointerType === 'touch' && !gesture.current.complete) resetTear(); }}
           onPointerCancel={() => { if (!gesture.current.complete) resetTear(); }}
-          onKeyDown={seamKeyboard}>
+          onKeyDown={event => { if (!tapToOpen || ['Enter',' '].includes(event.key)) seamKeyboard(event); }}>
         </div>
         {!opened && <div className="grad-ticket-entry"><h1 id="checkin-title">YOU’RE <em>INVITED.</em></h1>
       <form ref={guestForm} id="grad-guest-form" onSubmit={submit} className="grad-form">

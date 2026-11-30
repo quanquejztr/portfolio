@@ -119,3 +119,21 @@ test('a malformed deployment response is not reported as an unknown city', async
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not look up');
   expect(screen.queryByText(/No city found/)).not.toBeInTheDocument();
 });
+
+
+test('mobile guests can tap Open invitation without sliding', async () => {
+  const previous = window.matchMedia;
+  window.matchMedia = jest.fn(query => ({matches:query.includes('max-width'),addEventListener:jest.fn(),removeEventListener:jest.fn()}));
+  try {
+    render(<Graduation />);
+    const button = screen.getByRole('button',{name:'Open invitation'});
+    fireEvent.click(button);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.getByText(/then tap/)).toBeVisible();
+    fireEvent.change(screen.getByLabelText('Your full name'),{target:{value:'Alex'}});
+    fireEvent.change(screen.getByLabelText('Where are you coming from?'),{target:{value:'Tampa'}});
+    fireEvent.click(button);
+    expect(await screen.findByRole('region',{name:'Your boarding pass'})).toBeVisible();
+    expect(fetch.mock.calls.filter(([url])=>String(url).startsWith('/api/city-search'))).toHaveLength(1);
+  } finally { window.matchMedia = previous; }
+});
