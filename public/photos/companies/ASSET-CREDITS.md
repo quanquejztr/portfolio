@@ -14,3 +14,5 @@ Company marks identify the companies in the interview history. Trademarks belong
 - eBay icon: https://www.ebay.com/favicon.ico
 - Apple: reused existing portfolio company logo.
 - Susquehanna wave icon: the three original wave paths from https://sig.com/media/u5da23wc/white_susquehanna.svg, isolated from its wordmark and placed on a flat blue square for small-size legibility.
+- Figma logo: https://raw.githubusercontent.com/devicons/devicon/master/icons/figma/figma-original.svg (Devicon, MIT; Figma trademark).
+- McKinsey QuantumBlack entry: McKinsey website icon from https://www.mckinsey.com/favicon.ico.

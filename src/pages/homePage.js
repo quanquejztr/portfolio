@@ -2,7 +2,7 @@ import { useState } from 'react';
 import ScrollWave from '../components/ScrollWave';
 import NameWordmark from '../components/NameWordmark';
 import { useDisplayName } from '../components/DisplayName';
-function HomePage() {
+function HomePage({ onGraduationClick }) {
   const { fullName } = useDisplayName();
   const [menuOpen, setMenuOpen] = useState(false);
   const scrollToSection = (id) => {
@@ -29,6 +29,7 @@ function HomePage() {
                   ['boarding-passes', 'Travelling'],
                   ['contact', 'Contact'],
                 ].map(([id, label], index) => <button key={id} type="button" className="hero-nav-link" onClick={() => { setMenuOpen(false); scrollToSection(id); }}><span className="hero-nav-label">{label}</span><span aria-hidden="true" className={`hero-nav-fill${index % 2 ? ' from-top' : ''}`} /></button>)}
+                <a className="hero-nav-link" href="/graduation" onClick={onGraduationClick}><span className="hero-nav-label">Graduation</span><span aria-hidden="true" className="hero-nav-fill from-top" /></a>
               </div>
             </nav>
             <NameWordmark />

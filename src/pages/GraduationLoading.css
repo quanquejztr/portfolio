@@ -1,0 +1,18 @@
+.graduation-loading { position:fixed; inset:0; z-index:1000; min-height:100svh; display:grid; place-items:center; padding:24px; box-sizing:border-box; background:#1c2d1d; color:#e9d3b2; opacity:1; visibility:visible; transition:opacity .35s ease,visibility .35s; font-family:'DM Sans',sans-serif; }
+.graduation-loading.is-leaving { opacity:0; visibility:hidden; pointer-events:none; }
+.grad-loading-message { margin:110px 0 0; font-size:clamp(19px,4vw,24px); line-height:1.4; text-align:center; animation:grad-loading-blink 1.2s ease-in-out infinite; }
+@keyframes grad-loading-blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+.graduation-flight { position:fixed; top:0; left:0; z-index:1100; width:48px; height:48px; pointer-events:none; color:#d8ab21; will-change:transform,opacity; }
+.graduation-flight.is-departing { animation:grad-flight-depart .7s cubic-bezier(.45,0,.8,.5) both; }
+.graduation-flight.is-arriving { animation:grad-flight-arrive 1.1s cubic-bezier(.15,.65,.25,1) both; }
+@keyframes grad-flight-depart {
+  0% { transform:translate(calc(var(--flight-x) - 24px),calc(var(--flight-y) - 24px)) scale(.7); opacity:0; }
+  12% { opacity:1; }
+  100% { transform:translate(calc(100vw + 60px),calc(var(--flight-y) - 24px)) scale(1); opacity:1; }
+}
+@keyframes grad-flight-arrive {
+  0% { transform:translate(-70px,calc(var(--flight-y) - 24px)); opacity:1; }
+  72% { transform:translate(calc(50vw - 24px),calc(var(--flight-y) - 24px)); opacity:1; }
+  100% { transform:translate(calc(50vw - 24px),calc(var(--flight-y) - 24px)) scale(.8); opacity:0; }
+}
+@media(prefers-reduced-motion:reduce) { .graduation-loading { transition:none; }.grad-loading-message { animation:none; }.graduation-flight { display:none; } }

@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Cuong Luong//Graduation Invitation//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:cuong-graduation-20261212@ltcunnn.netlify.app
+DTSTAMP:20261130T000000Z
+DTSTART:20261212T140000Z
+SUMMARY:Cuong's Graduation
+LOCATION:Yuengling Center\, 12499 USF Bull Run Drive\, Tampa\, FL 33617
+DESCRIPTION:University of South Florida - BS in Computer Science.
+URL:https://ltcunnn.netlify.app/graduation
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR

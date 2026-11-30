@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import mapData from './flightMapData.json';
+import { flightMapTheme as theme } from './flightMapTheme';
 import { flightDistance, flightPath, projectAirport, routeView } from './flightGeometry';
 
 const { airports, countries } = mapData;
@@ -46,7 +47,7 @@ export default function FlightMap({ flights, selected }) {
         }}
         onPointerUp={stopDragging} onPointerCancel={stopDragging} onLostPointerCapture={stopDragging}>
         <g className={`flight-map-geography${dragging ? ' is-dragging' : ''}`} transform={`translate(${view.x} ${view.y}) scale(${view.zoom})`}>
-          <g className="flight-map-countries" fill="#123d4c" stroke="#245160" strokeWidth={.55 / view.zoom}>
+          <g className="flight-map-countries" fill={theme.land} stroke={theme.border} strokeWidth={.55 / view.zoom}>
             {countries.map(country => <path key={country.name} d={country.path} />)}
           </g>
           <g fill="none" stroke="#81b4bd" strokeOpacity=".18" strokeWidth={.8 / view.zoom}>
@@ -56,14 +57,14 @@ export default function FlightMap({ flights, selected }) {
             {codes.map(code => { const p = projectAirport(airports[code]); return <circle key={code} cx={p[0]} cy={p[1]} r={2 / view.zoom} />; })}
           </g>
           <path key={selected.id} data-testid="selected-flight-route" data-origin={selected.origin} data-destination={selected.destination}
-            d={selectedPath} className="flight-map-active-route" fill="none" stroke="#eed7a3" strokeWidth={2 / view.zoom} strokeLinecap="round" />
+            d={selectedPath} className="flight-map-active-route" fill="none" stroke={theme.gold} strokeWidth={2 / view.zoom} strokeLinecap="round" />
           {[selected.origin, selected.destination].map((code, index) => {
             const [x, y] = projectAirport(airports[code]);
             return <g key={`${code}-${index}`}>
-              <circle cx={x} cy={y} r={6 / view.zoom} fill="#eed7a3" fillOpacity=".18" />
-              <circle cx={x} cy={y} r={2.8 / view.zoom} fill="#eed7a3" stroke="#002233" strokeWidth={1 / view.zoom} />
+              <circle cx={x} cy={y} r={6 / view.zoom} fill={theme.gold} fillOpacity=".18" />
+              <circle cx={x} cy={y} r={2.8 / view.zoom} fill={theme.gold} stroke={theme.water} strokeWidth={1 / view.zoom} />
               <text x={x + (index === 0 ? -9 : 9) / view.zoom} y={y - 9 / view.zoom} textAnchor={index === 0 ? 'end' : 'start'}
-                fontSize={13 / view.zoom} fill="#fff2d7" stroke="#002233" strokeWidth={3 / view.zoom} paintOrder="stroke" fontFamily="DM Sans, sans-serif">{code}</text>
+                fontSize={13 / view.zoom} fill={theme.label} stroke={theme.water} strokeWidth={3 / view.zoom} paintOrder="stroke" fontFamily="DM Sans, sans-serif">{code}</text>
             </g>;
           })}
         </g>

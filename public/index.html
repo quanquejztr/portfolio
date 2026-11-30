@@ -23,6 +23,8 @@
     -->
     <title>Stephen Luong</title>
     <style>@font-face { font-family: 'Shadows Into Light'; font-style: normal; font-weight: 400; font-display: swap; src: url('%PUBLIC_URL%/fonts/shadows-into-light.woff2') format('woff2'); }</style>
+    <style>@font-face { font-family: 'Share Tech Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('%PUBLIC_URL%/fonts/share-tech-mono.woff2') format('woff2'); }</style>
+    <style>@font-face {font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url('%PUBLIC_URL%/fonts/barlow-condensed-semibold.woff2') format('woff2');}</style>
     <link rel="preload" href="%PUBLIC_URL%/fonts/shadows-into-light.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +35,11 @@
     <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <input type="email" name="email" />
+      <textarea name="message"></textarea>
+      <input name="bot-field" />
+    </form>
+    <form name="graduation-wishes" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
       <textarea name="message"></textarea>
       <input name="bot-field" />
     </form>

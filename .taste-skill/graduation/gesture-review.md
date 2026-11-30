@@ -1,0 +1,13 @@
+# Graduation gesture refinement
+
+The user's existing boarding-ticket composition stays intact: short cream ticket, navy detachable strip, portrait stub, city silhouettes and connecting flight arc. Font choice follows the aviation theme: locally hosted Share Tech Mono for display lettering and DM Sans for forms/details. The wider portfolio's typography is unchanged.
+
+The left paper strip is one continuous element. A broad, invisible interaction zone covers the strip and its adjacent margin. Downward mouse movement peels the paper without clicking or following a prescribed line. Touch uses a captured downward drag; Enter/Space and arrow keys provide keyboard access. Stationary hover and clicks do not trigger the reveal. Missing/ambiguous city input stays in the form and is resolved before the invitation appears.
+
+A lightweight transparent canvas draws a fading gold pointer trail only while the mouse moves. It stops scheduling frames after the points expire, ignores touch, and is disabled for reduced motion. No cursor is hidden or replaced. Input focus is shown by an underline, with no rectangular outline. FROM/TO are centered below their maps; the city-lookup credit sentence is removed.
+
+Verification: nine focused interaction/client-cache tests pass. Native Chrome input events verified mouse tracing without any button held, partial progress, one intact paper piece, visible cursor-trail pixels, touch dragging, reduced-motion behavior, no horizontal overflow, and two successfully loaded city outlines. Production build passes.
+
+Inspector exceptions are explicit: `mono` is the requested airport lettering; `few-pictures` reflects the single invitation/portrait scope; `covered-text` is a false positive caused by the transparent full-viewport cursor canvas (screenshots confirm the headline is visible); `still-page` is intentional, as the signature motion responds to the user's tear and pointer rather than running on page load. The dashed separation is a real paper perforation from the user's sketch. No stock footage, additional sections, or click-to-open button are added to satisfy generic page thresholds. The initial greeting is the user's exact requested text.
+
+Final responsive inspector: zero failures with the documented gesture/canvas exceptions. Reviewed all six desktop/tablet/mobile images. Ticket outer margins are equal; the off-centre warning measures the internal detachable strip. The cream paper and dashed photo-stub perforation are the user-requested physical ticket treatment. Mobile ticket height follows its content so no empty band is left below the portrait.

@@ -1,5 +1,23 @@
 [
   {
+    "id": "mckinsey-quantumblack",
+    "company": "McKinsey QuantumBlack",
+    "logo": "/photos/companies/mckinsey.ico",
+    "role": "Software Engineer",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": false
+  },
+  {
+    "id": "figma",
+    "company": "Figma",
+    "logo": "/photos/companies/figma.svg",
+    "role": "Software Engineer Intern",
+    "stage": "Rejected",
+    "period": "past",
+    "monochrome": false
+  },
+  {
     "id": "tesla",
     "company": "Tesla",
     "logo": "/photos/companies/tesla.svg",

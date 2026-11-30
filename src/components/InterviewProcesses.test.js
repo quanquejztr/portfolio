@@ -46,9 +46,9 @@ test('content is absent until an accepted digest unlocks it; all interviews appe
   expect(screen.getByRole('img', { name: 'OPSWAT' })).toBeVisible();
   expect(screen.getByRole('img', { name: 'ZipRecruiter' })).toBeVisible();
   expect(screen.getAllByText('Offer')).toHaveLength(3);
-  expect(within(screen.getByRole('table')).getAllByText('Rejected')).toHaveLength(8);
-  expect(screen.getAllByRole('row')).toHaveLength(12);
-  expect(screen.getAllByRole('img').map(image => image.alt)).toEqual(['Tesla', 'Susquehanna International Group', 'ZipRecruiter', 'Notion', 'eBay', 'CrowdStrike', 'Apple', 'Capital One', 'Bloomberg', 'OPSWAT', 'Delta Airlines']);
+  expect(within(screen.getByRole('table')).getAllByText('Rejected')).toHaveLength(10);
+  expect(screen.getAllByRole('row')).toHaveLength(14);
+  expect(screen.getAllByRole('img').map(image => image.alt)).toEqual(['McKinsey QuantumBlack', 'Figma', 'Tesla', 'Susquehanna International Group', 'ZipRecruiter', 'Notion', 'eBay', 'CrowdStrike', 'Apple', 'Capital One', 'Bloomberg', 'OPSWAT', 'Delta Airlines']);
   expect(screen.queryByRole('button', { name: 'Current' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Past' })).not.toBeInTheDocument();
   expect(screen.getAllByRole('columnheader').map(node => node.textContent)).toEqual(['Company', 'Role', 'Stage']);

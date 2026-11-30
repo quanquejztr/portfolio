@@ -51,6 +51,7 @@ export default function TechStack() {
   const [edges, setEdges] = useState({ start: true, end: false });
   const updateEdges = () => {
     const viewport = track.current;
+    if (!viewport) return;
     const start = viewport.scrollLeft <= 2;
     const end = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2;
     setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
