@@ -29,6 +29,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Edu+NSW+ACT+Hand+Pre:wght@400..700&family=Limelight&family=Mukta:wght@200;300;400;500;600;700;800&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <style>@font-face {font-family:'Barlow Condensed Vietnamese';font-style:normal;font-weight:600;font-display:swap;src:url('%PUBLIC_URL%/fonts/barlow-condensed-semibold-full.ttf') format('truetype');}</style>
   </head>
   <body>
     <noscript></noscript>
@@ -41,6 +42,12 @@
     <form name="graduation-wishes" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <textarea name="message"></textarea>
+      <input name="bot-field" />
+    </form>
+    <form name="graduation-visits" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="text" name="city" />
+      <input type="text" name="visited-at" />
       <input name="bot-field" />
     </form>
     <div id="root"></div>

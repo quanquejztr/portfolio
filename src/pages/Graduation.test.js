@@ -6,6 +6,7 @@ jest.mock('./GraduationCursorTrail', () => () => null);
 
 const city = { id: 1, name: 'Ho Chi Minh City', country: 'Vietnam', latitude: 10.8231, longitude: 106.6297 };
 beforeEach(() => {
+  window.localStorage.clear();
   window.PointerEvent = MouseEvent;
   global.fetch = jest.fn(url => Promise.resolve({ ok: true, json: async () => String(url).startsWith('/api/city-outline') ? { rings: [[[0,0],[1,0],[1,1],[0,0]]], credit:'OpenStreetMap', creditUrl:'https://www.openstreetmap.org/copyright' } : { results: [city] } }));
   AbortSignal.timeout = jest.fn(() => new AbortController().signal);
@@ -121,12 +122,12 @@ test('a malformed deployment response is not reported as an unknown city', async
 });
 
 
-test('mobile guests can tap Open invitation without sliding', async () => {
+test('mobile guests can tap the tear strip without sliding', async () => {
   const previous = window.matchMedia;
   window.matchMedia = jest.fn(query => ({matches:query.includes('max-width'),addEventListener:jest.fn(),removeEventListener:jest.fn()}));
   try {
     render(<Graduation />);
-    const button = screen.getByRole('button',{name:'Open invitation'});
+    const button = screen.getByRole('button',{name:'Tap to tear'});
     fireEvent.click(button);
     expect(fetch).not.toHaveBeenCalled();
     expect(screen.getByText(/then tap/)).toBeVisible();
@@ -136,4 +137,23 @@ test('mobile guests can tap Open invitation without sliding', async () => {
     expect(await screen.findByRole('region',{name:'Your boarding pass'})).toBeVisible();
     expect(fetch.mock.calls.filter(([url])=>String(url).startsWith('/api/city-search'))).toHaveLength(1);
   } finally { window.matchMedia = previous; }
+});
+
+
+test('Vietnamese mode translates the whole invitation and preserves guest details when switching', async () => {
+  render(<Graduation />);
+  fireEvent.change(screen.getByLabelText('Your full name'),{target:{value:'Nguyễn An'}});
+  fireEvent.click(screen.getByRole('button',{name:'Tiếng Việt'}));
+  expect(screen.getByLabelText('Họ và tên')).toHaveValue('Nguyễn An');
+  expect(document.documentElement.lang).toBe('vi');
+  expect(window.localStorage.getItem('graduation-language')).toBe('vi');
+  fireEvent.change(screen.getByLabelText('Bạn đến từ đâu?'),{target:{value:'Hà Nội'}});
+  fireEvent.keyDown(screen.getByRole('slider',{name:'Xé mở thiệp mời'}),{key:'Enter'});
+  expect(await screen.findByRole('region',{name:'Thẻ lên máy bay của bạn'})).toBeVisible();
+  expect(screen.getByRole('heading',{name:'Địa điểm'})).toBeVisible();
+  expect(screen.getByRole('link',{name:/Thêm vào lịch/})).toHaveAttribute('href','/graduation-vi.ics');
+  expect(screen.getByRole('textbox',{name:'Lời chúc của bạn'})).toBeVisible();
+  fireEvent.click(screen.getByRole('button',{name:'English'}));
+  expect(screen.getByRole('region',{name:'Your boarding pass'})).toBeVisible();
+  expect(screen.getByText('Nguyễn An')).toBeInTheDocument();
 });

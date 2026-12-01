@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import GraduationBoardValue from './GraduationBoardValue';
+import { graduationCopy } from './graduationLanguage';
 import { submitContact } from './contactSubmission';
 
-export default function GraduationWishes({ guestName }) {
+export default function GraduationWishes({ guestName, language = 'en' }) {
+  const copy = graduationCopy[language];
   const [status, setStatus] = useState('idle');
   const pending = useRef(false);
   const send = async event => {
@@ -18,19 +20,20 @@ export default function GraduationWishes({ guestName }) {
     } catch { setStatus('error'); }
     finally { pending.current = false; }
   };
-  return <section className="grad-wishes contact-original" aria-label="Send warm wishes">
-    <form className="original-message-box grad-wishes-form" name="graduation-wishes" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" onSubmit={send} aria-label="Send graduation wishes" aria-busy={status === 'sending'}>
+  return <section className="grad-wishes contact-original" aria-label={copy.wishes}>
+    <form className="original-message-box grad-wishes-form" name="graduation-wishes" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" onSubmit={send} aria-label={copy.wishesForm} aria-busy={status === 'sending'}>
       <input type="hidden" name="form-name" value="graduation-wishes" />
       <input type="hidden" name="name" value={guestName} />
       <p hidden><label>Leave this field empty<input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
-      <p className="original-message-prompt">Even if you can’t be here in person, your warm wishes would mean a lot. Leave a message below.</p>
-      <textarea name="message" aria-label="Your warm wishes" rows="5" required maxLength={10000} readOnly={status === 'sending'} placeholder="Leave a little warmth here…" />
-      <div className="original-message-sender"><button className="contact-send-button" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending…' : 'Send'}</button></div>
-      {status === 'success' && <p className="contact-form-status" role="status">Thank you—your wishes have been sent!</p>}
-      {status === 'preview' && <p className="contact-form-status" role="status">Please use the published invitation to send your wishes.</p>}
-      {status === 'error' && <p className="contact-form-status" role="alert">Your wishes couldn’t be sent. Please try again.</p>}
+      <p className="original-message-prompt">{copy.quote}</p>
+      <textarea name="message" aria-label={copy.message} rows="5" required maxLength={10000} readOnly={status === 'sending'} placeholder={copy.messagePlaceholder} />
+      <div className="original-message-sender"><button className="contact-send-button" type="submit" disabled={status === 'sending'}>{status === 'sending' ? copy.sending : copy.send}</button></div>
+      {status === 'success' && <p className="contact-form-status" role="status">{copy.sent}</p>}
+      {status === 'preview' && <p className="contact-form-status" role="status">{copy.preview}</p>}
+      {status === 'error' && <p className="contact-form-status" role="alert">{copy.sendError}</p>}
     </form>
     <div className="contact-links grad-wishes-links">
+      <h3 className="grad-contact-title">{copy.contactTitle}</h3>
       <a href="mailto:stephenluong24@gmail.com"><GraduationBoardValue value="stephenluong24@gmail.com" /></a>
       <a href="tel:+18135530268"><GraduationBoardValue value="(+1) 813-553-0268" delay={90} /></a>
       <div className="contact-socials">
