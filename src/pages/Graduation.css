@@ -44,7 +44,7 @@
 .grad-details dt { display:block; margin-bottom:6px; color:var(--muted); font:12px/1.4 var(--body); }
 .grad-details dd { margin:0; font:400 18px/1.4 var(--body); overflow-wrap:anywhere; }
 .grad-photo-stub { grid-column:3; grid-row:1; position:relative; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; background:var(--paper); border-left:2px dashed var(--line); border-radius:0 22px 22px 0; }
-.grad-photo-stub img { display:block; width:100%; height:100%; max-height:420px; object-fit:contain; object-position:bottom; }
+.grad-photo-stub img { position:absolute; inset:0; display:block; width:100%; height:100%; max-height:none; min-height:0; object-fit:cover; object-position:50% 55%; }
 .grad-edit { margin:24px 0 0 5%; border:0; padding:10px 0; background:transparent; color:var(--outside-ink); text-decoration:underline; text-underline-offset:5px; font:13px var(--body); cursor:pointer; }
 .grad-edit:focus-visible { outline:2px solid var(--accent); outline-offset:5px; }
 .grad-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
@@ -166,7 +166,7 @@
 
 .grad-wishes { margin-top:56px; padding-bottom:32px; color:var(--paper); }
 .grad-wishes-form .original-message-prompt { max-width:42ch; margin:0 auto 1.25rem; text-align:center; text-transform:uppercase; color:var(--ink); font:400 .875rem/1.5 var(--body); }
-.grad-wishes-form.original-message-box { min-height:25rem; padding:2.5rem 2rem 88px; background:#E9D3B2; color:var(--ink); }
+.grad-wishes-form.original-message-box { min-height:25rem; padding:2.5rem 2rem 88px; background:#E9D3B2; color:var(--ink); box-shadow:0 18px 35px -12px #0007; transition:transform 500ms ease,box-shadow 500ms ease; }
 .grad-wishes-form.original-message-box > textarea { width:90%; min-height:150px; padding:12px 0; color:var(--ink); font:1rem/1.6 var(--body); letter-spacing:1px; }
 .grad-wishes-form.original-message-box > textarea::placeholder { color:var(--muted); }
 .grad-wishes-form .original-message-sender { right:24px; bottom:24px; width:160px; }
@@ -190,10 +190,163 @@
 .graduation-page[lang='vi'] .grad-details dd { font-size:17px; }
 @media(max-width:700px) { .grad-language-switch { top:12px; }.graduation-page[lang='vi'] .grad-details dd { font-size:14px; } }
 
-.graduation-page[lang='vi'] { --display:'Barlow Condensed Vietnamese','Arial Narrow',sans-serif; }
+.graduation-page[lang='vi'] { --display:'Roboto Condensed','Arial Narrow',sans-serif; --body:'Be Vietnam Pro',sans-serif; }
 
-.grad-guest-notice { margin:12px 0 0; color:var(--muted); font:12px/1.5 var(--body); }
 
 .grad-contact-title { margin:0 0 4px; color:#D8AB21; font:500 18px/1.5 var(--body); }
 
 .graduation-page h1,.graduation-page h2,.graduation-page h3 { color:#D8AB21; }
+
+.grad-wishes-form.original-message-box:hover { box-shadow:0 24px 40px -12px #0009; }
+@media(prefers-reduced-motion:reduce) { .grad-wishes-form.original-message-box { transition:none; } }
+
+.graduation-page[lang='vi'] .grad-contact-title { font:600 20px/1.4 var(--display); }
+
+.graduation-page[lang='vi'] .grad-ticket-entry h1 { line-height:1.15; }
+
+/* The photo cover changes only the entry; the revealed invitation keeps its existing layout. */
+.grad-photo-entry { position:relative; isolation:isolate; max-width:1000px; margin:0 auto; perspective:1400px; }
+.grad-entry-photo { position:relative; aspect-ratio:6000/3368; border-radius:16px; overflow:hidden; }
+.grad-entry-photo > img { display:block; width:100%; height:100%; object-fit:cover; }
+.grad-entry-photo h1 { position:absolute; inset:8% 24px auto; margin:0; text-align:center; color:var(--strip); text-shadow:0 2px 16px #000b; font:600 clamp(40px,7vw,80px)/1.05 'Roboto Condensed',var(--display); letter-spacing:-.015em; }
+.grad-entry-photo h1 em { font-style:italic; }
+.grad-entry-flag { position:absolute; inset:0 0 auto; width:100%; aspect-ratio:6000/3368; z-index:3; pointer-events:none; filter:drop-shadow(0 12px 9px #0004); transition:opacity 180ms ease; }
+.grad-entry-flag svg { display:block; width:100%; height:100%; }
+.grad-entry-board { position:relative; z-index:2; box-sizing:border-box; width:60%; margin:-14% auto 0; padding:56px 28px 24px; background:var(--paper); border-radius:16px; box-shadow:0 22px 48px -24px #0008; transform-style:preserve-3d; transform-origin:top center; }
+.grad-entry-front { backface-visibility:hidden; }
+.grad-photo-form { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 36px; }
+.grad-photo-form label { margin-top:0; font-size:13px; }
+.grad-photo-form label[for='guest-name'] { grid-column:1; grid-row:1; }
+.grad-photo-form label[for='guest-city'] { grid-column:2; grid-row:1; }
+.grad-photo-form #guest-name { grid-column:1; grid-row:2; }
+.grad-photo-form #guest-city { grid-column:2; grid-row:2; }
+.grad-photo-form input { font-size:16px; }
+.grad-photo-form .grad-city-picker,.grad-photo-form .grad-form-error { grid-column:1 / -1; }
+.grad-preview-invitation { grid-column:1 / -1; justify-self:end; margin-top:18px; padding:6px 0; border:0; background:none; color:var(--ink); font:13px/1.5 var(--body); cursor:pointer; }
+.grad-preview-invitation:hover { text-decoration:underline; text-underline-offset:5px; }
+.grad-preview-invitation:focus-visible { outline:2px solid var(--accent); outline-offset:5px; }
+.grad-preview-invitation:disabled { opacity:.65; cursor:wait; }
+.grad-entry-back { position:absolute; inset:0; padding:0; border-radius:inherit; overflow:hidden; background:var(--paper); transform:rotateY(180deg); backface-visibility:hidden; }
+.grad-entry-reverse { position:absolute; left:50%; top:50%; width:1180px; transform:translate(-50%,-50%) scale(.4); transform-origin:center; }
+.grad-entry-reverse,.grad-entry-reverse * { animation:none !important; }
+.grad-entry-reverse .grad-photo-stub::after { opacity:0; }
+.grad-photo-entry.is-turning .grad-entry-flag { opacity:0; }
+.grad-photo-entry.is-turning .grad-entry-board { z-index:4; }
+.grad-invitation-view.is-preparing { position:absolute; inset:0 0 auto; width:100%; visibility:hidden; pointer-events:none; }
+@media(max-width:700px) {
+ .grad-entry-photo h1 { inset:16px 12px auto; font-size:clamp(28px,8.8vw,40px); }
+ .grad-entry-board { padding:28px 16px 20px; }
+ .grad-photo-form { grid-template-columns:minmax(0,1fr); gap:8px; }
+ .grad-photo-form label[for],.grad-photo-form #guest-name,.grad-photo-form #guest-city { grid-column:auto; grid-row:auto; }
+ .grad-photo-form label[for='guest-city'] { margin-top:12px; }
+ .grad-photo-form input { font-size:16px; }
+ .grad-preview-invitation { margin-top:14px; }
+ .graduation-page[lang='vi'] .grad-entry-photo h1 { font-size:clamp(25px,7.6vw,36px); line-height:1.15; }
+}
+@media(prefers-reduced-motion:reduce) { .grad-entry-flag { transition:none; } }
+/* The entry performs the 3D reveal; keep the destination panel flat once it is shown. */
+.grad-invitation-view > .grad-ticket { perspective:none; animation:none; }
+.grad-invitation-view .grad-photo-stub { animation:none; transform:translateZ(0); }
+.grad-invitation-view .grad-photo-stub::after { animation:none; opacity:0; }
+@media(min-width:701px) { .grad-photo-form label[for='guest-city'] { max-width:11ch; } }
+@media(max-width:700px) { .grad-photo-form label[for='guest-name'] { padding-right:34px; } }
+
+/* Full-bleed opening photo; revealed invitation margins remain unchanged. */
+.graduation-page.has-photo-entry { padding-top:0; padding-inline:0; }
+.has-photo-entry .grad-ticket-scene { max-width:none; margin-top:0; }
+.has-photo-entry .grad-invitation-view.is-preparing { width:calc(100% - clamp(40px,8vw,144px)); max-width:1180px; margin-inline:auto; top:94px; }
+.grad-photo-entry { max-width:none; min-height:100svh; padding-top:74svh; padding-bottom:24px; box-sizing:border-box; }
+.grad-entry-photo { position:absolute; inset:0 0 auto; width:100%; height:100svh; aspect-ratio:auto; border-radius:0; }
+.grad-entry-photo > img,.grad-entry-flag svg { position:absolute; left:65%; top:50%; width:max(100vw,178.218svh); height:auto; max-width:none; aspect-ratio:1800/1010; transform:translate(-65%,-50%); }
+.grad-entry-photo h1 { inset:clamp(60px,8svh,110px) 24px auto; font-size:clamp(48px,7vw,100px); }
+.grad-entry-flag { height:100svh; aspect-ratio:auto; overflow:hidden; }
+.grad-entry-board { margin:0 auto; }
+.has-photo-entry .grad-language-switch { text-shadow:0 1px 8px #000; }
+@media(max-width:700px) {
+ .grad-photo-entry { padding-top:max(58svh,320px); }
+ .grad-entry-photo h1 { inset:64px 16px auto; font-size:clamp(36px,9vw,56px); }
+ .graduation-page[lang='vi'] .grad-entry-photo h1 { font-size:clamp(28px,7.8vw,44px); }
+ .has-photo-entry .grad-invitation-view.is-preparing { width:calc(100% - 40px); top:54px; }
+}
+.graduation-page.has-photo-entry { padding-bottom:0; }
+@media(max-width:700px) {
+ .grad-entry-photo > img,.grad-entry-flag svg { left:60%; transform:translate(-60%,-50%); }
+ .grad-entry-flag { z-index:1; }
+}
+
+/* Blend the campus portrait into the invitation paper instead of a perforated seam. */
+.grad-invitation-view > .grad-ticket::before,.grad-invitation-view > .grad-ticket::after { display:none; }
+.grad-photo-stub { border-left:0; }
+.grad-photo-stub img { object-position:50% 50%; -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 34%); mask-image:linear-gradient(to right,transparent 0%,#000 34%); }
+@media(max-width:700px) {
+ .grad-photo-stub { border-top:0; }
+ .grad-photo-stub img { -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 28%); mask-image:linear-gradient(to bottom,transparent 0%,#000 28%); }
+}
+.grad-entry-reverse > .grad-ticket::before,.grad-entry-reverse > .grad-ticket::after { display:none; }
+
+/* Give the landscape campus photo more room toward the details. */
+@media(min-width:1051px) {
+ .grad-invitation-view > .grad-ticket,.grad-entry-reverse > .grad-ticket { grid-template-columns:5% minmax(0,1fr) 34%; }
+}
+@media(min-width:701px) and (max-width:1050px) {
+ .grad-invitation-view > .grad-ticket,.grad-entry-reverse > .grad-ticket { grid-template-columns:5% minmax(0,1fr) 30%; }
+}
+.grad-photo-stub img { object-position:50% 100%; }
+@media(max-width:700px) { .grad-photo-stub img { object-position:50% 55%; } }
+
+/* Frame the complete USF sign, keeping the bull logo clear of the blend. */
+.grad-photo-stub img { object-position:50% 50%; -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 8%); mask-image:linear-gradient(to right,transparent 0%,#000 8%); }
+@media(min-width:1051px) {
+ .grad-invitation-view > .grad-ticket,.grad-entry-reverse > .grad-ticket { grid-template-columns:5% minmax(0,1fr) 42%; }
+}
+@media(min-width:701px) and (max-width:1050px) {
+ .grad-photo-stub img { object-fit:contain; }
+}
+@media(max-width:700px) {
+ .grad-photo-stub img { object-position:50% 40%; -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 8%); mask-image:linear-gradient(to bottom,transparent 0%,#000 8%); }
+}
+
+/* Selected Paper feather: a 105px blend extending left beneath the invitation paper. */
+.grad-invitation-view > .grad-ticket,.grad-entry-reverse > .grad-ticket { overflow:hidden; }
+.grad-photo-stub { overflow:visible; }
+.grad-photo-stub img {
+ left:-105px; width:calc(100% + 105px); max-width:none; border-radius:0 22px 22px 0;
+ -webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.2) 31.5px,rgba(0,0,0,.8) 84px,#000 105px);
+ mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.2) 31.5px,rgba(0,0,0,.8) 84px,#000 105px);
+ -webkit-mask-size:100% 100%; mask-size:100% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+}
+@media(max-width:700px) {
+ .grad-photo-stub img {
+  left:0; top:-48px; width:100%; height:228px; border-radius:0 0 22px 22px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 48px);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 48px);
+ }
+}
+
+/* Keep native document scrolling while hiding its visual scrollbar on this route. */
+html.graduation-scroll { scrollbar-width:none; }
+html.graduation-scroll::-webkit-scrollbar { display:none; }
+.grad-download { margin:8px 0 0 5%; color:var(--paper); }
+.grad-download button { border:0; padding:10px 0; background:none; color:var(--paper); font:14px/1.5 var(--body); text-decoration:underline; text-underline-offset:5px; cursor:pointer; }
+.grad-download button:hover { color:var(--strip); }
+.grad-download button:disabled { opacity:.7; cursor:wait; }
+.grad-download button:focus-visible { outline:2px solid var(--strip); outline-offset:5px; }
+.grad-download p { margin:4px 0 0; font:13px/1.5 var(--body); }
+@media(max-width:700px) { .grad-download { margin-left:0; } }
+.grad-wishes-links .grad-download { margin:20px 0 0; }
+
+.grad-guest-editor { position:fixed; inset:0; margin:auto; box-sizing:border-box; width:min(560px,calc(100% - 40px)); max-height:calc(100svh - 40px); padding:32px; border:0; border-radius:16px; overflow-y:auto; background:var(--paper); color:var(--ink); font-family:var(--body); box-shadow:0 24px 80px #0005; }
+.grad-guest-editor::backdrop { background:rgb(12 24 14 / 72%); }
+.graduation-page .grad-guest-editor h2 { margin:0 0 12px; color:var(--ink); font:600 36px/1.1 var(--display); }
+.grad-guest-editor > p { margin:0 0 20px; font:14px/1.65 var(--body); }
+.grad-guest-editor-actions { display:flex; justify-content:end; align-items:center; gap:24px; margin-top:26px; }
+.grad-guest-editor-actions button { border:0; padding:12px 0; background:none; color:var(--ink); font:14px/1.5 var(--body); cursor:pointer; }
+.grad-guest-editor-actions button[type='submit'] { padding:12px 18px; border-radius:8px; background:var(--strip); }
+.grad-guest-editor-actions button:disabled { opacity:.65; cursor:wait; }
+.grad-guest-editor-actions button:focus-visible { outline:2px solid var(--accent); outline-offset:5px; }
+.grad-guest-editor .grad-city-options { position:relative; inset:auto; }
+@media(max-width:700px) { .grad-guest-editor { padding:26px 22px; }.graduation-page .grad-guest-editor h2 { font-size:30px; } }
+.grad-link-error { max-width:680px; margin:80px auto; color:var(--paper); }
+.grad-link-error h1 { font:600 48px/1.1 var(--display); }
+.grad-link-error p { font:16px/1.7 var(--body); }
+.grad-link-error a { color:var(--paper); font:14px/1.7 var(--body); text-underline-offset:5px; }

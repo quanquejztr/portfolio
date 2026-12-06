@@ -3,7 +3,7 @@ import GraduationBoardValue from './GraduationBoardValue';
 import { graduationCopy } from './graduationLanguage';
 import { submitContact } from './contactSubmission';
 
-export default function GraduationWishes({ guestName, language = 'en' }) {
+export default function GraduationWishes({ guestName, language = 'en', children }) {
   const copy = graduationCopy[language];
   const [status, setStatus] = useState('idle');
   const pending = useRef(false);
@@ -41,6 +41,7 @@ export default function GraduationWishes({ guestName, language = 'en' }) {
         <a href="https://www.instagram.com/ltcunnn/" target="_blank" rel="noopener noreferrer"><GraduationBoardValue value="Instagram" delay={270} /></a>
         <a href="https://www.facebook.com/ltcunnn/" target="_blank" rel="noopener noreferrer"><GraduationBoardValue value="Facebook" delay={360} /></a>
       </div>
+      {children}
     </div>
   </section>;
 }

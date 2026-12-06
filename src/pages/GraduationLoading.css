@@ -16,3 +16,5 @@
   100% { transform:translate(calc(50vw - 24px),calc(var(--flight-y) - 24px)) scale(.8); opacity:0; }
 }
 @media(prefers-reduced-motion:reduce) { .graduation-loading { transition:none; }.grad-loading-message { animation:none; }.graduation-flight { display:none; } }
+
+.graduation-loading[lang='vi'] { font-family:'Be Vietnam Pro',sans-serif; }

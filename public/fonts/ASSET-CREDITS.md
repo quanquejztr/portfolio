@@ -6,4 +6,5 @@ Graduation display lettering: Share Tech Mono, locally hosted; https://github.co
 
 Current Graduation display lettering: Barlow Condensed SemiBold, locally hosted; https://github.com/google/fonts/tree/main/ofl/barlowcondensed (SIL Open Font License; BARLOW-CONDENSED-LICENSE.txt).
 
-Vietnamese Graduation headings use the full Barlow Condensed SemiBold font, with Vietnamese cmap coverage verified. Source: https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873_3E.ttf (Google Fonts, SIL OFL; same BARLOW-CONDENSED-LICENSE.txt).
+
+Vietnamese Graduation typography: Roboto Condensed 600 normal/italic and Be Vietnam Pro 400/500, self-hosted WOFF2 with Vietnamese, Latin, and Latin Extended subsets. Definitions from https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,600;1,600&family=Be+Vietnam+Pro:wght@400;500&display=swap. Sources: https://github.com/google/fonts/tree/main/ofl/robotocondensed and https://github.com/google/fonts/tree/main/ofl/bevietnampro. SIL OFL licenses included as ROBOTO-CONDENSED-LICENSE.txt and BE-VIETNAM-PRO-LICENSE.txt.

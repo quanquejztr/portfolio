@@ -24,3 +24,6 @@ yarn-error.log*
 
 # Temporary source checkout used to capture the project screenshot
 /work/redesign/airside-machine-source/
+
+# Private local invitation records and administrator credentials
+/.invitation-admin/

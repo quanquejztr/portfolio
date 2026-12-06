@@ -31,3 +31,11 @@ test('skips periodic motion for hidden tabs and reduced-motion preferences', () 
   act(() => jest.advanceTimersByTime(60000));
   expect(reduced.container.querySelectorAll('.is-flipping')).toHaveLength(0);
 });
+
+
+test('keeps decomposed Vietnamese accents attached to their letter', () => {
+  window.matchMedia.mockReturnValue({matches:true});
+  const {container}=render(<GraduationBoardValue value={'Nguyễn'.normalize('NFD')} />);
+  expect(container.querySelectorAll('.grad-board-char')).toHaveLength(6);
+  expect([...container.querySelectorAll('.grad-board-char')].some(e=>e.textContent.includes('e\u0302\u0303'))).toBe(true);
+});

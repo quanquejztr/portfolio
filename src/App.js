@@ -15,6 +15,7 @@ import './redesign.css';
 import { DisplayNameProvider, useDisplayName } from './components/DisplayName';
 
 const Graduation = lazy(() => import('./pages/Graduation'));
+const GraduationAdmin = lazy(() => import('./pages/GraduationAdmin'));
 
 function Portfolio({ onGraduationClick }) {
   const { fullName } = useDisplayName();
@@ -95,7 +96,9 @@ export default function App() {
     }, 700);
   };
   return <>
-    {pathname === '/graduation'
+    {pathname === '/graduation/admin'
+      ? <Suspense fallback={<GraduationLoading />}><GraduationAdmin /></Suspense>
+      : pathname === '/graduation'
       ? <Suspense fallback={<GraduationLoading />}><Graduation /></Suspense>
       : <DisplayNameProvider><Portfolio onGraduationClick={onGraduationClick} /></DisplayNameProvider>}
     {flight && <svg key={flight.phase} className={`graduation-flight is-${flight.phase}`} style={{'--flight-x':`${flight.x}px`,'--flight-y':`${flight.y}px`}} viewBox="0 0 24 24" aria-hidden="true">

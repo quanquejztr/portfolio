@@ -12,6 +12,16 @@
   to = "/index.html"
   status = 200
 
+[[redirects]]
+  from = "/graduation/admin"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/graduation/admin/"
+  to = "/index.html"
+  status = 200
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
