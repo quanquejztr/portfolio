@@ -25,7 +25,7 @@ function roundedRect(ctx, x, y, width, height, radius) {
 }
 function linesFor(ctx, value, width) {
   const lines = [];
-  for (const word of String(value).split(/\s+/)) {
+  for (const word of String(value).normalize('NFC').split(/\s+/)) {
     const last = lines[lines.length-1];
     if (last && ctx.measureText(last+' '+word).width <= width) lines[lines.length-1] += ' '+word;
     else if (ctx.measureText(word).width <= width) lines.push(word);
@@ -80,13 +80,14 @@ export function invitationFilename(name) {
 
 export async function createGraduationInvitation({ name, location, language='en', invitationUrl }) {
   const copy=graduationCopy[language],body=language==='vi'?'Be Vietnam Pro':'DM Sans';
+  const fontSample=[name,location.name,graduationCountry(location,language),...Object.values(copy).filter(value=>typeof value==='string')].join(' ').normalize('NFC');
   const [background,photo,originOutline,tampaOutline] = await Promise.all([
     loadPhoto('/photos/graduation/graduation-flag-6000.jpg'),
     loadPhoto('/photos/graduation/graduation-usf-sign.jpg'),
     outlineFor(location),outlineFor(TAMPA),
-    document.fonts?.load(`600 200px "Roboto Condensed"`,copy.invitedLead+' '+copy.invitedWord),
-    document.fonts?.load(`italic 600 200px "Roboto Condensed"`,copy.invitedWord),
-    document.fonts?.load(`400 44px "${body}"`,name+' '+copy.degreeValue),
+    document.fonts?.load(`600 200px "Roboto Condensed"`,fontSample),
+    document.fonts?.load(`italic 600 200px "Roboto Condensed"`,fontSample),
+    document.fonts?.load(`400 44px "${body}"`,fontSample),
   ]);
   const canvas=document.createElement('canvas');canvas.width=WIDTH;canvas.height=HEIGHT;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Image export is unavailable');
@@ -124,12 +125,12 @@ export async function createGraduationInvitation({ name, location, language='en'
     [copy.date,copy.dateValue],[copy.destination,'University of South Florida'],[copy.degree,copy.degreeValue],
   ];
   fields.forEach(([label,value],index)=>{
-    const col=index%3,row=Math.floor(index/3),fieldX=left+col*contentWidth/3,fieldY=y+425+row*155,fieldWidth=contentWidth/3-38;
-    fittedText(ctx,label,fieldX,fieldY,fieldWidth,{size:26,min:22,maxLines:1,family:body,color:'#4b5547'});
-    fittedText(ctx,value,fieldX,fieldY+46,fieldWidth,{family:body});
+    const col=index%3,row=Math.floor(index/3),fieldX=left+col*contentWidth/3,fieldY=y+410+row*180,fieldWidth=contentWidth/3-38;
+    fittedText(ctx,label,fieldX,fieldY,fieldWidth,{size:24,min:22,maxLines:2,family:body,color:'#4b5547'});
+    fittedText(ctx,value,fieldX,fieldY+72,fieldWidth,{size:40,min:24,family:body});
   });
-  fittedText(ctx,copy.eventTime,left,y+755,contentWidth-80,{size:27,min:24,family:body,maxLines:1});
-  fittedText(ctx,'Yuengling Center · 12499 USF Bull Run Drive, Tampa, FL 33617',left,y+802,contentWidth-80,{size:24,min:20,family:body,maxLines:1,color:'#4b5547'});
+  fittedText(ctx,copy.eventTime,left,y+790,contentWidth-80,{size:27,min:24,family:body,maxLines:1});
+  fittedText(ctx,'Yuengling Center · 12499 USF Bull Run Drive, Tampa, FL 33617',left,y+838,contentWidth-80,{size:24,min:20,family:body,maxLines:1,color:'#4b5547'});
   ctx.restore();
   ctx.font=`24px "${body}"`;ctx.fillStyle=PAPER;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('ltcunnn.netlify.app/graduation',WIDTH/2,3136);
   if(invitationUrl) {
